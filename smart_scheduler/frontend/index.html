@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planwise AI — Smart Scheduler</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--text:#172033;--muted:#718096;--line:#e7ebf2;--primary:#6558e8;--primary2:#8177f2;--green:#159b72;--orange:#e99536;--red:#d95757;--shadow:0 12px 34px rgba(28,39,75,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{background:#171a31;color:#e9eaff;padding:26px 18px;display:flex;flex-direction:column;gap:28px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;padding:0 10px}.brand-mark{width:35px;height:35px;border-radius:12px;background:linear-gradient(135deg,#9389ff,#5b4de0);display:grid;place-items:center;color:white;font-size:20px}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#858aa9;padding:0 12px;margin-bottom:8px}.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#b9bfd8;text-align:left;padding:12px;border-radius:11px;display:flex;gap:12px;align-items:center;font-size:14px}.nav button.active,.nav button:hover{background:#292d4d;color:white}.nav .ico{width:20px;text-align:center;font-size:16px}.sidebar-note{margin-top:auto;background:#252945;border:1px solid #343957;padding:16px;border-radius:15px;font-size:12px;color:#bfc4dc;line-height:1.55}.sidebar-note b{color:white;display:block;margin-bottom:5px}
+.main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5}.topbar small{color:var(--muted)}.user{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:650}.avatar{height:36px;width:36px;border-radius:50%;background:#eceaff;color:#574bd3;display:grid;place-items:center;font-weight:800}
+.content{padding:30px 34px 50px;max-width:1500px;margin:auto}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:24px}.heading h1{font-size:27px;margin:0 0 7px;letter-spacing:-.7px}.heading p{margin:0;color:var(--muted);font-size:14px}.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--primary);color:#fff;font-weight:650;font-size:13px;box-shadow:0 5px 12px #6558e833}.btn:hover{background:#5548d6}.btn.secondary{background:#f0efff;color:#574bd3;box-shadow:none}.btn.ghost{background:#fff;color:#536078;border:1px solid var(--line);box-shadow:none}.btn.danger{background:#fff0f0;color:#c64b4b;box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.stat{padding:18px 19px}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.stat-icon{width:33px;height:33px;border-radius:10px;background:#f0efff;display:grid;place-items:center;color:var(--primary);font-size:16px}.stat strong{display:block;font-size:27px;margin-top:12px;letter-spacing:-.7px}.stat small{color:var(--muted);font-size:11px}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.9fr);gap:18px}.panel{padding:20px;margin-bottom:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.panel-head h2{font-size:15px;margin:0}.panel-head span{font-size:12px;color:var(--muted)}
+.task-list{display:grid;gap:10px}.task{border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;gap:12px;align-items:center}.check{width:19px;height:19px;accent-color:var(--primary);flex-shrink:0}.task-info{flex:1;min-width:0}.task-title{font-size:13px;font-weight:700;overflow-wrap:anywhere}.task-meta{font-size:11px;color:var(--muted);margin-top:5px}.pill{display:inline-block;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:700}.high{background:#fff0ef;color:#ca5555}.medium{background:#fff5e7;color:#bd7b24}.low{background:#eaf8f2;color:#16835f}.done{opacity:.58}.done .task-title{text-decoration:line-through}.task-actions{display:flex;gap:5px}.icon-btn{border:0;background:transparent;color:#8791a5;padding:6px;border-radius:7px}.icon-btn:hover{background:#f2f3f8;color:#333}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-size:13px}.empty b{display:block;color:var(--text);margin-bottom:5px}
+.progress-row{display:flex;justify-content:space-between;font-size:12px;margin:13px 0 7px}.bar{height:8px;background:#edf0f6;border-radius:10px;overflow:hidden}.bar span{height:100%;display:block;background:linear-gradient(90deg,#6558e8,#9a90ff);border-radius:10px}
+.tip{background:linear-gradient(135deg,#f1efff,#f8f7ff);border:1px solid #e4e0ff;border-radius:13px;padding:15px;color:#5146b4;font-size:12px;line-height:1.55}.tip b{display:block;margin-bottom:5px;color:#352a9b}
+.view{display:none}.view.active{display:block}
+.filters{display:flex;gap:8px;flex-wrap:wrap}.filters select,.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:#fff;color:var(--text);width:100%;outline:none}.filters select:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#938bfa;box-shadow:0 0 0 3px #6558e81a}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(90px,1fr));gap:8px;overflow-x:auto}.day{background:#fff;border:1px solid var(--line);border-radius:12px;min-height:230px;padding:10px}.day.today{border:2px solid #8378f1;background:#fbfaff}.day-name{font-size:11px;color:var(--muted)}.day-date{font-size:17px;font-weight:800;margin:4px 0 12px}.event{padding:8px;border-radius:8px;background:#f0efff;color:#5146bd;font-size:10px;margin-bottom:7px;line-height:1.4}.event strong{display:block;font-size:10px}.event small{opacity:.75}.calendar-empty{font-size:10px;color:#b2b8c5}
+.table{width:100%;border-collapse:collapse;font-size:12px}.table th{text-align:left;color:var(--muted);font-weight:600;padding:11px;border-bottom:1px solid var(--line)}.table td{padding:12px 11px;border-bottom:1px solid var(--line)}
+.chart-wrap{height:210px;display:flex;align-items:end;gap:12px;padding:15px 8px 25px;border-bottom:1px solid var(--line)}.chart-col{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px}.chart-bar{width:min(34px,75%);border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#9389ff,#6558e8);min-height:3px}.chart-col small{font-size:10px;color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;background:#15182b88;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal-backdrop.show{display:flex}.modal{background:#fff;border-radius:18px;width:min(540px,100%);padding:24px;box-shadow:0 25px 80px #10132c44;max-height:92vh;overflow:auto}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{font-size:19px;margin:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:700;color:#59657b}.field textarea{min-height:70px;resize:vertical}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.toast{position:fixed;bottom:22px;right:22px;background:#20243c;color:white;padding:12px 17px;border-radius:10px;font-size:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:30}.toast.show{opacity:1;transform:translateY(0)}
+footer{text-align:center;color:#9aa3b4;font-size:11px;padding:20px}
+@media(max-width:1000px){.app{grid-template-columns:210px 1fr}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.content{padding:24px 20px}}
+@media(max-width:680px){.app{display:block}.sidebar{padding:12px;gap:12px}.brand{padding:0 5px}.nav{display:flex;overflow-x:auto}.nav-label,.sidebar-note{display:none}.nav button{white-space:nowrap;padding:9px 11px}.topbar{height:60px;padding:0 16px}.content{padding:20px 14px}.heading{align-items:center}.heading h1{font-size:22px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.calendar{grid-template-columns:repeat(7,105px)}}
+
+/* Added Planwise features */
+.feature-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}.feature-card h3{font-size:14px;margin:0 0 8px}.feature-card p,.muted{font-size:12px;color:var(--muted);line-height:1.55}.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.feature-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.feature-row input,.feature-card input,.feature-card select{padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);min-width:0}.feature-row input{flex:1}.assistant-log{height:180px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px}.chat-line{padding:8px 10px;border-radius:10px;margin:6px 0;white-space:pre-wrap}.chat-user{background:#eae8ff;color:#4036a5;margin-left:auto;width:fit-content}.chat-ai{background:var(--panel);border:1px solid var(--line)}.timer{font-size:52px;font-weight:800;text-align:center;margin:12px}.goal-item{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:9px}.dark{--bg:#111525;--panel:#1b2235;--text:#edf0fb;--muted:#a0abc2;--line:#303951;--shadow:0 12px 34px rgba(0,0,0,.18)}.dark .topbar,.dark .day,.dark .modal{background:var(--panel);color:var(--text)}.dark .btn.ghost,.dark .filters select,.dark .field input,.dark .field select,.dark .field textarea{background:#202a40;color:var(--text)}@media(max-width:760px){.feature-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-mark">✦</span> Planwise <span style="color:#a79fff">AI</span></div>
+  <div><div class="nav-label">WORKSPACE</div><nav class="nav">
+    <button class="active" data-view="dashboard"><span class="ico">▦</span>Dashboard</button>
+    <button data-view="tasks"><span class="ico">✓</span>My Tasks</button>
+    <button data-view="calendar"><span class="ico">▣</span>Smart Calendar</button>
+    <button data-view="analytics"><span class="ico">▤</span>Analytics</button><button data-view="assistant"><span class="ico">✦</span>AI Assistant</button><button data-view="focus"><span class="ico">◷</span>Focus & Goals</button><button data-view="reports"><span class="ico">▧</span>Reports</button>
+  </nav></div>
+  <div class="sidebar-note"><b>✦ Smart planning tip</b>Break large assignments into smaller tasks. Add realistic durations so the scheduler can build a more useful timetable.</div>
+</aside>
+<main class="main">
+<header class="topbar"><div><strong id="topTitle">Dashboard</strong><br><small id="todayLabel"></small></div><div class="user"><button class="btn ghost" onclick="toggleDarkMode()">◐</button><button class="btn ghost" onclick="openAccount()">Account</button><span class="avatar" id="userAvatar">S</span><span id="userLabel">Student Workspace</span></div></header>
+<div class="content">
+<section class="view active" id="dashboard">
+  <div class="heading"><div><h1>Good day! 👋</h1><p>Make today count. Here's your productivity overview.</p></div><button class="btn" onclick="openTaskModal()">＋ Add new task</button></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-top">Total tasks <span class="stat-icon">▤</span></div><strong id="totalStat">0</strong><small>All tasks in your workspace</small></div>
+    <div class="stat"><div class="stat-top">Completed <span class="stat-icon">✓</span></div><strong id="completedStat">0</strong><small>Tasks marked as done</small></div>
+    <div class="stat"><div class="stat-top">Pending <span class="stat-icon">◷</span></div><strong id="pendingStat">0</strong><small>Tasks still to complete</small></div>
+    <div class="stat"><div class="stat-top">Completion rate <span class="stat-icon">↗</span></div><strong id="rateStat">0%</strong><small>Based on all tasks</small></div>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="panel"><div class="panel-head"><h2>Priority tasks</h2><span>Recommended next</span></div><div id="priorityTasks" class="task-list"></div></div>
+      <div class="panel"><div class="panel-head"><h2>Today's schedule</h2><button class="btn secondary" onclick="generateSchedule()">✦ Generate smart plan</button></div><div id="todaySchedule"></div></div>
+    </div>
+    <div>
+      <div class="panel"><div class="panel-head"><h2>Weekly progress</h2><span id="progressLabel">0% done</span></div><div class="progress-row"><span>Tasks completed</span><b id="progressText">0 / 0</b></div><div class="bar"><span id="progressBar" style="width:0%"></span></div><div class="tip" style="margin-top:18px"><b>✦ Smart scheduler insight</b><span id="insightText">Add tasks with deadlines and durations to receive scheduling recommendations.</span></div></div>
+      <div class="panel"><div class="panel-head"><h2>Upcoming deadlines</h2><span>Next 7 days</span></div><div id="upcoming"></div></div>
+    </div>
+  </div>
+</section>
+<section class="view" id="tasks">
+  <div class="heading"><div><h1>My Tasks</h1><p>Capture everything you need to get done.</p></div><button class="btn" onclick="openTaskModal()">＋ Add task</button></div>
+  <div class="panel"><div class="panel-head"><h2>Task list</h2><div class="filters"><select id="taskFilter" onchange="renderTasks()"><option value="all">All tasks</option><option value="pending">Pending</option><option value="completed">Completed</option></select><select id="priorityFilter" onchange="renderTasks()"><option value="all">All priorities</option><option value="High">High priority</option><option value="Medium">Medium priority</option><option value="Low">Low priority</option></select></div></div><div id="allTasks" class="task-list"></div></div>
+</section>
+<section class="view" id="calendar">
+  <div class="heading"><div><h1>Smart Calendar</h1><p>Your automatically organized weekly timetable.</p></div><button class="btn" onclick="generateSchedule()">✦ Generate schedule</button></div>
+  <div class="panel"><div class="panel-head"><h2>Next 7 days</h2><span id="calendarStatus">No schedule generated yet</span></div><div id="calendarGrid" class="calendar"></div></div>
+  <div class="tip">The planner respects your preferred working hours, task durations and deadlines. It creates suggested time slots; review them before relying on them as fixed appointments.</div>
+</section>
+<section class="view" id="analytics">
+  <div class="heading"><div><h1>Productivity analytics</h1><p>Understand your workload and celebrate your progress.</p></div></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-top">Completed <span class="stat-icon">✓</span></div><strong id="aCompleted">0</strong><small>Finished tasks</small></div>
+    <div class="stat"><div class="stat-top">Pending <span class="stat-icon">◷</span></div><strong id="aPending">0</strong><small>Remaining tasks</small></div>
+    <div class="stat"><div class="stat-top">Planned hours <span class="stat-icon">◷</span></div><strong id="aHours">0h</strong><small>Estimated workload</small></div>
+    <div class="stat"><div class="stat-top">Overdue <span class="stat-icon">!</span></div><strong id="aOverdue">0</strong><small>Past deadline and unfinished</small></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h2>Task completion by priority</h2><span>Current task list</span></div><div id="priorityChart" class="chart-wrap"></div></div>
+  <div class="panel"><div class="panel-head"><h2>Productivity summary</h2></div><div id="analyticsSummary"></div></div>
+</section>
+
+<section class="view" id="assistant"><div class="heading"><div><h1>AI Personal Assistant ✦</h1><p>Ask for workload advice, schedule suggestions and task planning.</p></div></div><div class="feature-card"><h3>Ask Planwise</h3><div id="assistantLog" class="assistant-log"><div class="chat-line chat-ai">Hello! Ask me what to do next, request a workload review or ask how to organize your schedule.</div></div><form class="feature-row" onsubmit="askAssistant(event)" style="margin-top:12px"><input id="assistantInput" required placeholder="Ask Planwise..."/><button class="btn">Send</button></form><p class="muted">This assistant uses rules running on the Python backend; a live generative AI API is not connected.</p></div><div class="feature-grid"><div class="feature-card"><h3>Automatic task breakdown</h3><p>Convert a large assignment into smaller steps.</p><input id="breakTitle" placeholder="Project or assignment name" style="width:100%"><select id="breakCount" style="margin-top:9px"><option>3</option><option selected>5</option><option>7</option></select><button class="btn" onclick="breakdownTask()" style="margin-top:9px">Create subtasks</button></div><div class="feature-card"><h3>Task completion prediction</h3><p>Estimate workload risk from pending work and deadlines.</p><div id="predictionBox" class="tip">Add tasks to generate a forecast.</div><button class="btn secondary" onclick="predictCompletion()">Update prediction</button></div></div></section>
+<section class="view" id="focus"><div class="heading"><div><h1>Focus & Goals</h1><p>Build focus habits and track measurable goals.</p></div></div><div class="feature-grid"><div class="feature-card"><h3>Pomodoro focus timer</h3><div id="timerMode" class="muted" style="text-align:center">Focus session</div><div id="pomodoroClock" class="timer">25:00</div><div class="feature-row"><button class="btn" onclick="startPomodoro()">Start</button><button class="btn secondary" onclick="pausePomodoro()">Pause</button><button class="btn ghost" onclick="resetPomodoro()">Reset</button></div><p id="pomodoroSessions" class="muted">Completed focus sessions: 0</p></div><div class="feature-card"><h3>Goal tracker</h3><form onsubmit="addGoal(event)"><input id="goalTitle" required placeholder="Goal title" style="width:100%"><input id="goalTarget" type="number" min="1" value="5" required style="width:100%;margin-top:8px"><button class="btn" style="margin-top:8px">Add goal</button></form><div id="goalsList"></div></div></div><div class="feature-card"><h3>Recurring tasks</h3><p>Daily, weekly and monthly tasks automatically create their next occurrence when completed.</p><div id="recurringSummary" class="muted"></div></div><div class="feature-card"><h3>Smart reminders</h3><p>Allow browser notifications for tasks due today. Keep the page open for reminder checks.</p><button class="btn secondary" onclick="enableReminders()">Enable notifications</button><span id="reminderStatus" class="muted"></span></div></section>
+<section class="view" id="reports"><div class="heading"><div><h1>Reports & Weekly Review</h1><p>Review productivity and export your work.</p></div></div><div class="feature-grid"><div class="feature-card"><h3>Weekly AI report</h3><div id="weeklyReport" class="tip">Generate your weekly review.</div><button class="btn" onclick="generateWeeklyReport()">Generate report</button></div><div class="feature-card"><h3>Export reports</h3><p>Export CSV for Excel or print a PDF report.</p><button class="btn" onclick="exportCSV()">Export Excel-compatible CSV</button> <button class="btn secondary" onclick="exportPDF()">Export PDF</button><p class="muted">PDF uses your browser print dialog; select Save as PDF.</p></div></div><div class="feature-card"><h3>Schedule conflict detection</h3><div id="conflictReport" class="tip">Run a scan after generating a schedule.</div><button class="btn secondary" onclick="checkConflicts()">Check conflicts</button></div></section>
+<footer>Planwise AI · Smart scheduling for better days · Your data is stored by the Python backend (SQLite)</footer>
+</div></main></div>
+
+<div class="modal-backdrop" id="taskModal" onclick="if(event.target===this)closeTaskModal()">
+<div class="modal"><div class="modal-head"><h2 id="modalTitle">Add a new task</h2><button class="icon-btn" onclick="closeTaskModal()">✕</button></div>
+<form id="taskForm"><input type="hidden" id="editId">
+<div class="form-grid">
+<div class="field full"><label for="taskTitle">Task title *</label><input id="taskTitle" required maxlength="90" placeholder="e.g. Prepare Mathematics assignment"></div>
+<div class="field"><label for="taskDate">Deadline *</label><input id="taskDate" type="date" required></div>
+<div class="field"><label for="taskTime">Preferred due time</label><input id="taskTime" type="time" value="17:00"></div>
+<div class="field"><label for="taskDuration">Estimated duration (minutes) *</label><input id="taskDuration" type="number" min="15" max="600" step="15" value="60" required></div>
+<div class="field"><label for="taskRepeat">Repeat</label><select id="taskRepeat"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div><div class="field"><label for="taskPriority">Importance</label><select id="taskPriority"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+<div class="field full"><label for="taskNotes">Notes (optional)</label><textarea id="taskNotes" placeholder="Add details or reminders..."></textarea></div>
+</div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeTaskModal()">Cancel</button><button class="btn" type="submit">Save task</button></div>
+</form></div></div>
+<div class="modal-backdrop" id="accountModal" onclick="if(event.target===this)closeAccount()"><div class="modal"><div class="modal-head"><h2>Workspace profile</h2><button class="icon-btn" onclick="closeAccount()">✕</button></div><form id="accountForm" onsubmit="saveAccount(event)" class="form-grid"><div class="field full"><label>Display name</label><input id="accountName" required></div><div class="field full"><label>Email (optional)</label><input id="accountEmail" type="email"></div><div class="field full"><p class="muted">This profile is saved on the server, but it is not a secure login; do not enter passwords or sensitive data.</p></div><div class="field full"><button class="btn">Save profile</button></div></form></div></div><div class="toast" id="toast"></div>
+<script>
+// ===== Planwise AI frontend — data now lives in the Python (Flask + SQLite) backend =====
+let goals=[], profile=null, tasks=[], schedule=[];
+let pomo=1500,pomoTimer=null,pomoCount=0,pomoBreak=false;
+const $=id=>document.getElementById(id);
+const today=new Date(); today.setHours(0,0,0,0);
+const iso=d=>{let x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+$('todayLabel').textContent=today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+$('taskDate').min=iso(today);
+
+// ---------- API helper ----------
+// The browser's local date is sent with every request so "today" matches the user's timezone.
+async function api(path,opts={}){
+ const url='/api'+path+(path.includes('?')?'&':'?')+'today='+iso(today);
+ let res;
+ try{res=await fetch(url,{headers:{'Content-Type':'application/json'},...opts,body:opts.body?JSON.stringify(opts.body):undefined});}
+ catch(e){throw new Error('Cannot reach the server. Is the Python backend running?');}
+ let data=null;try{data=await res.json()}catch(e){}
+ if(!res.ok)throw new Error((data&&data.error)||('Request failed ('+res.status+')'));
+ return data;
+}
+async function refresh(){
+ const s=await api('/state');
+ tasks=s.tasks;schedule=s.schedule;goals=s.goals;profile=s.profile;
+ applyProfile();render();renderGoals();
+}
+function fail(e){toast(e.message||'Something went wrong');}
+
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300);}
+// Priority score is calculated by the backend and delivered with each task.
+function priorityScore(t){return t.score??0;}
+function sortedPending(){return tasks.filter(t=>!t.done).sort((a,b)=>priorityScore(b)-priorityScore(a));}
+function taskCard(t,actions=true){
+ return `<div class="task ${t.done?'done':''}"><input class="check" type="checkbox" ${t.done?'checked':''} aria-label="Complete task" onchange="toggleTask('${t.id}')"><div class="task-info"><div class="task-title">${escapeHTML(t.title)}</div><div class="task-meta">Due ${new Date(t.deadline+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${t.duration} min · Score ${priorityScore(t)}</div></div><span class="pill ${t.priority.toLowerCase()}">${t.priority}</span>${actions?`<div class="task-actions"><button class="icon-btn" title="Edit" onclick="editTask('${t.id}')">✎</button><button class="icon-btn" title="Delete" onclick="deleteTask('${t.id}')">⌫</button></div>`:''}</div>`;
+}
+function render(){
+ const done=tasks.filter(t=>t.done).length,pending=tasks.length-done,rate=tasks.length?Math.round(done/tasks.length*100):0;
+ $('totalStat').textContent=tasks.length;$('completedStat').textContent=done;$('pendingStat').textContent=pending;$('rateStat').textContent=rate+'%';
+ $('progressLabel').textContent=rate+'% done';$('progressText').textContent=done+' / '+tasks.length;$('progressBar').style.width=rate+'%';
+ $('priorityTasks').innerHTML=sortedPending().slice(0,4).map(t=>taskCard(t,false)).join('')||'<div class="empty"><b>You are all caught up!</b>Add a task to start planning.</div>';
+ $('todaySchedule').innerHTML=renderTodaySchedule();
+ const overdue=tasks.filter(t=>!t.done&&t.deadline<iso(today)).length;
+ $('insightText').textContent=overdue?`You have ${overdue} overdue task(s). Consider rescheduling them before adding new work.`:pending?`You have ${pending} task(s) remaining. Start with “${sortedPending()[0].title}” based on its priority score.`:'Your task list is clear. Add your next goal to keep momentum going.';
+ const upcoming=tasks.filter(t=>!t.done&&t.deadline>=iso(today)).sort((a,b)=>a.deadline.localeCompare(b.deadline)).slice(0,5);
+ $('upcoming').innerHTML=upcoming.map(t=>`<div class="progress-row"><span>${escapeHTML(t.title)}</span><b>${new Date(t.deadline+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}</b></div>`).join('')||'<div class="empty">No upcoming deadlines.</div>';
+ renderTasks();renderCalendar();renderAnalytics();
+}
+function renderTodaySchedule(){
+ let entries=schedule.filter(e=>e.date===iso(today)).sort((a,b)=>a.start.localeCompare(b.start));
+ if(!entries.length)return '<div class="empty"><b>No plan generated for today.</b>Generate a smart plan to allocate your pending tasks.</div>';
+ return entries.map(e=>`<div class="progress-row"><span>${escapeHTML(e.title)}</span><b>${e.start} – ${e.end}</b></div>`).join('');
+}
+function renderTasks(){
+ let f=$('taskFilter').value,p=$('priorityFilter').value;
+ let list=tasks.filter(t=>(f==='all'||(f==='completed'?t.done:!t.done))&&(p==='all'||t.priority===p)).sort((a,b)=>priorityScore(b)-priorityScore(a));
+ $('allTasks').innerHTML=list.map(t=>taskCard(t)).join('')||'<div class="empty"><b>No tasks found.</b>Try changing the filters or add a task.</div>';
+}
+function openTaskModal(){ $('taskForm').reset();$('editId').value='';$('modalTitle').textContent='Add a new task';$('taskDate').value=iso(today);$('taskRepeat').value='none';$('taskModal').classList.add('show');}
+function closeTaskModal(){$('taskModal').classList.remove('show');}
+function editTask(id){let t=tasks.find(x=>x.id===id);if(!t)return;$('editId').value=id;$('taskTitle').value=t.title;$('taskDate').value=t.deadline;$('taskTime').value=t.dueTime||'17:00';$('taskDuration').value=t.duration;$('taskPriority').value=t.priority;$('taskRepeat').value=t.repeat||'none';$('taskNotes').value=t.notes||'';$('modalTitle').textContent='Edit task';$('taskModal').classList.add('show');}
+
+$('taskForm').addEventListener('submit',async e=>{
+ e.preventDefault();let id=$('editId').value;
+ const payload={title:$('taskTitle').value.trim(),deadline:$('taskDate').value,dueTime:$('taskTime').value,duration:Number($('taskDuration').value),priority:$('taskPriority').value,repeat:$('taskRepeat').value,notes:$('taskNotes').value.trim()};
+ try{
+  if(id)await api('/tasks/'+id,{method:'PUT',body:payload});else await api('/tasks',{method:'POST',body:payload});
+  closeTaskModal();await refresh();toast(id?'Task updated':'Task added successfully');
+ }catch(err){fail(err);}
+});
+async function toggleTask(id){
+ try{const t=await api('/tasks/'+id+'/toggle',{method:'POST'});await refresh();toast(t.done?'Task completed':'Task reopened');}
+ catch(e){fail(e);await refresh().catch(()=>{});}
+}
+async function deleteTask(id){
+ if(!confirm('Delete this task?'))return;
+ try{await api('/tasks/'+id,{method:'DELETE'});await refresh();toast('Task deleted');}catch(e){fail(e);}
+}
+async function generateSchedule(){
+ try{
+  const r=await api('/schedule/generate',{method:'POST'});await refresh();
+  toast(r.unscheduled.length?`${r.scheduled} scheduled; ${r.unscheduled.length} could not fit`:`Smart plan generated: ${r.scheduled} task(s)`);
+  if(r.unscheduled.length)alert('These tasks could not fit before their deadlines:\n• '+r.unscheduled.join('\n• ')+'\n\nTry reducing durations or changing deadlines.');
+ }catch(e){fail(e);}
+}
+function renderCalendar(){
+ let html='';for(let i=0;i<7;i++){let d=new Date(today);d.setDate(d.getDate()+i);let key=iso(d);let ev=schedule.filter(e=>e.date===key).sort((a,b)=>a.start.localeCompare(b.start));
+ html+=`<div class="day ${i===0?'today':''}"><div class="day-name">${d.toLocaleDateString(undefined,{weekday:'short'})}</div><div class="day-date">${d.getDate()}</div>${ev.map(e=>`<div class="event"><strong>${e.start}–${e.end}</strong>${escapeHTML(e.title)}</div>`).join('')||'<div class="calendar-empty">No tasks planned</div>'}</div>`;}
+ $('calendarGrid').innerHTML=html;
+ $('calendarStatus').textContent=schedule.length?`${schedule.length} task(s) scheduled`:'No schedule generated yet';
+}
+function renderAnalytics(){
+ let done=tasks.filter(t=>t.done).length,pending=tasks.filter(t=>!t.done).length,hrs=(tasks.reduce((s,t)=>s+t.duration,0)/60).toFixed(1),overdue=tasks.filter(t=>!t.done&&t.deadline<iso(today)).length;
+ $('aCompleted').textContent=done;$('aPending').textContent=pending;$('aHours').textContent=hrs+'h';$('aOverdue').textContent=overdue;
+ let vals=['High','Medium','Low'].map(p=>({p,total:tasks.filter(t=>t.priority===p).length,done:tasks.filter(t=>t.priority===p&&t.done).length}));
+ $('priorityChart').innerHTML=vals.map(v=>`<div class="chart-col"><div class="chart-bar" style="height:${Math.max(3,v.total?100*v.done/Math.max(1,...vals.map(x=>x.total)):3)}%"></div><small>${v.p}</small><small>${v.done}/${v.total}</small></div>`).join('');
+ $('analyticsSummary').innerHTML=`<div class="progress-row"><span>Overall completion</span><b>${tasks.length?Math.round(done/tasks.length*100):0}%</b></div><div class="bar"><span style="width:${tasks.length?done/tasks.length*100:0}%"></span></div><p style="font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px">You have ${pending} pending task(s), ${done} completed task(s), and ${overdue} overdue task(s). Total estimated work across all tasks is ${hrs} hours.</p>`;
+}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{showView(b.dataset.view);if(b.dataset.view==='assistant')predictCompletion();if(b.dataset.view==='focus')renderGoals();}));
+function showView(id){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));$('topTitle').textContent=({assistant:'AI Assistant',focus:'Focus & Goals',reports:'Reports'})[id]||id[0].toUpperCase()+id.slice(1)}
+function toggleDarkMode(){document.body.classList.toggle('dark');localStorage.setItem('planwise_dark',document.body.classList.contains('dark')?'1':'0')}
+if(localStorage.getItem('planwise_dark')==='1')document.body.classList.add('dark');  // theme is a per-device UI preference, so it stays local
+
+// ---------- profile ----------
+function openAccount(){$('accountName').value=profile?.name||'';$('accountEmail').value=profile?.email||'';$('accountModal').classList.add('show')}
+function closeAccount(){$('accountModal').classList.remove('show')}
+function applyProfile(){if(profile){$('userLabel').textContent=profile.name;$('userAvatar').textContent=profile.name[0].toUpperCase()}}
+async function saveAccount(e){
+ e.preventDefault();
+ try{profile=await api('/profile',{method:'PUT',body:{name:$('accountName').value.trim(),email:$('accountEmail').value.trim()}});applyProfile();closeAccount();toast('Profile saved');}
+ catch(err){fail(err);}
+}
+
+// ---------- AI assistant ----------
+function chatLine(s,who){let d=document.createElement('div');d.className='chat-line '+(who==='user'?'chat-user':'chat-ai');d.textContent=s;$('assistantLog').appendChild(d);$('assistantLog').scrollTop=$('assistantLog').scrollHeight}
+async function askAssistant(e){
+ e.preventDefault();let q=$('assistantInput').value.trim();if(!q)return;
+ chatLine(q,'user');$('assistantInput').value='';
+ try{const r=await api('/assistant',{method:'POST',body:{message:q}});chatLine(r.reply,'ai');if(r.action==='schedule')await refresh();}
+ catch(err){chatLine(err.message,'ai');}
+}
+async function breakdownTask(){
+ let title=$('breakTitle').value.trim();if(!title)return toast('Enter a project name');
+ try{const r=await api('/tasks/breakdown',{method:'POST',body:{title,count:+$('breakCount').value}});await refresh();toast(r.created+' subtasks created');}
+ catch(e){fail(e);}
+}
+async function predictCompletion(){
+ try{const p=await api('/prediction');
+  $('predictionBox').innerHTML=`<b>${p.risk} workload risk</b><br>${p.pending} pending · ${p.hours.toFixed(1)} hours estimated · ${p.overdue} overdue · ${p.dueSoon} due within 2 days.<br><br>${p.advice}`;
+ }catch(e){$('predictionBox').textContent=e.message;}
+}
+
+// ---------- goals ----------
+async function addGoal(e){
+ e.preventDefault();
+ try{await api('/goals',{method:'POST',body:{title:$('goalTitle').value.trim(),target:+$('goalTarget').value}});$('goalTitle').value='';await refresh();}
+ catch(err){fail(err);}
+}
+async function goalStep(id,n){try{await api('/goals/'+id+'/progress',{method:'POST',body:{delta:n}});await refresh();}catch(e){fail(e);}}
+function renderGoals(){$('goalsList').innerHTML=goals.map(g=>`<div class="goal-item"><b>${escapeHTML(g.title)}</b> — ${g.progress}/${g.target}<div class="bar"><span style="width:${100*g.progress/g.target}%"></span></div><button class="btn secondary" onclick="goalStep('${g.id}',1)">＋ Progress</button><button class="btn ghost" onclick="goalStep('${g.id}',-1)">−</button></div>`).join('')||'<p class="muted">No goals added yet.</p>';let n=tasks.filter(t=>t.repeat&&t.repeat!=='none').length;$('recurringSummary').textContent=n+' recurring task(s) configured.'}
+
+// ---------- Pomodoro (client-side only) ----------
+function timerDraw(){$('pomodoroClock').textContent=String(Math.floor(pomo/60)).padStart(2,'0')+':'+String(pomo%60).padStart(2,'0')}
+function startPomodoro(){if(pomoTimer)return;pomoTimer=setInterval(()=>{pomo--;timerDraw();if(pomo<=0){clearInterval(pomoTimer);pomoTimer=null;if(!pomoBreak){pomoCount++;$('pomodoroSessions').textContent='Completed focus sessions: '+pomoCount;pomoBreak=true;pomo=300;$('timerMode').textContent='Break time';toast('Focus session complete — take a break')}else{pomoBreak=false;pomo=1500;$('timerMode').textContent='Focus session';toast('Break finished — ready to focus?')}timerDraw()}},1000)}
+function pausePomodoro(){clearInterval(pomoTimer);pomoTimer=null}
+function resetPomodoro(){pausePomodoro();pomo=1500;pomoBreak=false;$('timerMode').textContent='Focus session';timerDraw()}
+
+// ---------- reminders (browser notifications) ----------
+function enableReminders(){if(!('Notification'in window))return $('reminderStatus').textContent='Notifications unsupported';Notification.requestPermission().then(v=>$('reminderStatus').textContent=v==='granted'?'Enabled':'Permission not granted')}
+function reminderCheck(){if(!('Notification'in window)||Notification.permission!=='granted')return;let d=iso(new Date());tasks.filter(t=>!t.done&&t.deadline===d).forEach(t=>{let k='planwise_reminder_'+t.id+'_'+d;if(!sessionStorage.getItem(k)){new Notification('Task due today',{body:t.title});sessionStorage.setItem(k,'1')}})}
+
+// ---------- reports ----------
+async function checkConflicts(){
+ try{const r=await api('/schedule/conflicts');
+  $('conflictReport').innerHTML=r.conflicts.length?r.conflicts.map(escapeHTML).join('<br>'):'<b>No overlapping task blocks found.</b><br>Generated schedules reserve morning, lunch and afternoon breaks.';
+ }catch(e){fail(e);}
+}
+async function generateWeeklyReport(){
+ try{const r=await api('/reports/weekly');
+  $('weeklyReport').innerHTML=`<b>Weekly productivity review</b><br>Total tasks: ${r.total}<br>Completed: ${r.completed} · Pending: ${r.pending}<br>Overdue: ${r.overdue}<br>Remaining estimated work: ${r.hoursRemaining.toFixed(1)} hours<br><br>${r.recommendation}`;
+ }catch(e){fail(e);}
+}
+function exportCSV(){window.location.href='/api/export/csv';}   // generated and downloaded from the backend
+function exportPDF(){let w=window.open('','_blank');if(!w)return toast('Allow pop-ups to print the PDF');let rows=tasks.map(t=>`<tr><td>${escapeHTML(t.title)}</td><td>${t.deadline}</td><td>${t.duration} min</td><td>${t.priority}</td><td>${t.done?'Done':'Pending'}</td></tr>`).join('');w.document.write(`<title>Planwise Report</title><h1>Planwise AI — Task Report</h1><p>Generated ${new Date().toLocaleString()}</p><table border="1" cellpadding="7"><tr><th>Task</th><th>Deadline</th><th>Duration</th><th>Priority</th><th>Status</th></tr>${rows}</table><script>onload=()=>print()<\/script>`);w.document.close()}
+
+// ---------- start ----------
+refresh().then(predictCompletion).catch(e=>{toast(e.message);});
+setInterval(reminderCheck,60000);
+</script>
+</body>
+</html>
