@@ -1,1 +1,1 @@
-# AI_Smart_Scheduler_project
+# AI_Smart_Scheduler__project
